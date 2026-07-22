@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "septr"
+version = "0.1.0"
+description = "SEPTR Outreach Manager — HospitalProfile store (Architecture Version 1.0)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+septr-profile = "septr.profile.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["septr*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

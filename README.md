@@ -14,12 +14,32 @@ Implementation follows the architecture. If implementation reveals a flaw, recor
 SEPTR/
 ├── docs/           # Architecture Version 1.0
 ├── frontend/       # UI (not initialized)
-├── backend/        # Profile store / APIs (not initialized)
-├── mock-data/      # Fixtures
-├── ml/             # Enrichment modules
+├── backend/        # HospitalProfile store (Phase 1)
+├── mock-data/      # Fixtures (CMS sample CSV)
+├── ml/             # Enrichment modules (not started)
+├── data/           # Local SQLite DB (gitignored)
 └── README.md
 ```
 
 ## Status
 
-Architecture documentation is in place. Application frameworks and packages are not initialized yet. Build order starts with the HospitalProfile foundation and the Digital Identity module — see [`docs/10_BUILD_ORDER.md`](./docs/10_BUILD_ORDER.md).
+Phase 1 — **HospitalProfile Store** — is implemented under [`backend/`](./backend/README.md).
+
+Not started: Identity, Site Exploration, Contact Discovery, Outreach, APIs, frontend.
+
+## Quick start (Phase 1)
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+
+python -m septr.profile ingest-cms \
+  --csv ../mock-data/cms/hospitals_sample.csv \
+  --db ../data/hospital_profiles.sqlite
+
+python -m pytest -q
+```
+
+See [`backend/README.md`](./backend/README.md) for full commands.

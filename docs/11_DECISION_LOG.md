@@ -67,3 +67,22 @@ If implementation reveals a flaw in Architecture 1.0:
 - Decision: Scoring/decisioning must consider title, geo, and system relationship signals, not only domain token similarity.
 - Evidence / rationale: Reflects real hospital digital ownership patterns.
 - Consequences: `ownership_type` and health system fields are part of `identity.data`.
+
+### 2026-07-22 — HospitalProfile Store uses SQLite JSON documents
+
+- Status: accepted
+- Context: Architecture Version 1.0 freezes the logical HospitalProfile schema but leaves physical storage as an implementation choice. Phase 1 must support tens of thousands of hospitals, enforce unique `profile_id` / `cms.facility_id`, and accept future enrichment fields without store redesign.
+- Decision: Persist each HospitalProfile as a JSON document in SQLite, with indexed columns for `facility_id`, enrichment statuses, `official_domain`, and `updated_at`. Access is behind a `HospitalProfileStore` protocol so the engine can be replaced later if needed.
+- Evidence / rationale: Stdlib `sqlite3` requires no external database; JSON documents preserve enrichment namespaces/decision logs without per-field migrations; indexes support Architecture query helpers at expected scale.
+- Consequences:
+  - Phase 1 runtime dependency set remains Python stdlib for persistence.
+  - Future modules call `apply_enrichment` rather than writing ad-hoc files.
+  - Switching to PostgreSQL or another backend later is a Decision Log + protocol implementation change, not an architecture rewrite.
+
+### 2026-07-22 — CMS re-ingest preserves enrichment namespaces
+
+- Status: accepted
+- Context: CMS extracts will be re-imported as source data refreshes. Enrichment work must not be wiped when CMS fields update.
+- Decision: Re-ingest updates `cms.*` (and timestamps/schema_version) via an ingest-only `update_cms` path while preserving existing enrichment blocks and signals. `facility_id` cannot change on an existing profile.
+- Evidence / rationale: Matches Architecture rule that CMS updates happen through ingest, and modules only add knowledge under their own keys.
+- Consequences: Identity/site/contacts/outreach progress survives CMS refresh; CMS field corrections never flow through enrichment modules.
