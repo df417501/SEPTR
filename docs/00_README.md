@@ -28,6 +28,9 @@ This directory is the source of truth for SEPTR’s architecture.
 | [10_BUILD_ORDER.md](./10_BUILD_ORDER.md) | Implementation sequence |
 | [11_DECISION_LOG.md](./11_DECISION_LOG.md) | Decisions and implementation findings |
 | [12_DESIGN_PRINCIPLES.md](./12_DESIGN_PRINCIPLES.md) | Non-negotiable design principles |
+| [13_INSTALLATION.md](./13_INSTALLATION.md) | Clean install guide |
+| [14_DEVELOPER_GUIDE.md](./14_DEVELOPER_GUIDE.md) | Contributor workflow |
+| [15_DEPLOYMENT.md](./15_DEPLOYMENT.md) | Deployment guide |
 
 ## Repository layout
 

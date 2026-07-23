@@ -349,18 +349,26 @@ class OutreachSequence:
 
 @dataclass
 class OutreachData:
-    """Payload for the outreach enrichment namespace."""
+    """Payload for the outreach enrichment namespace.
+
+    ``pipeline`` is an additive MVP extension for hospital-level pipeline
+    tracking (emails/calls/notes/meetings/stage). See Decision Log.
+    """
 
     sequences: list[OutreachSequence] = field(default_factory=list)
     suppressions: list[dict[str, Any]] = field(default_factory=list)
+    pipeline: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-serializable dictionary."""
 
-        return {
+        payload = {
             "sequences": [seq.to_dict() for seq in self.sequences],
             "suppressions": list(self.suppressions),
         }
+        if self.pipeline is not None:
+            payload["pipeline"] = dict(self.pipeline)
+        return payload
 
     @classmethod
     def from_dict(cls, data: dict[str, Any] | None) -> OutreachData:
@@ -370,6 +378,7 @@ class OutreachData:
         return cls(
             sequences=[OutreachSequence.from_dict(item) for item in data.get("sequences") or []],
             suppressions=list(data.get("suppressions") or []),
+            pipeline=dict(data["pipeline"]) if data.get("pipeline") is not None else None,
         )
 
 

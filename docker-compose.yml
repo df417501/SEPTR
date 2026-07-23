@@ -1,0 +1,34 @@
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./mock-data:/app/mock-data
+      - ./backend/config:/app/config
+    environment:
+      - SEPTR_DATABASE_PATH=/app/data/hospital_profiles.sqlite
+    command: ["python", "-m", "septr", "serve", "--host", "0.0.0.0", "--port", "8000"]
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    volumes:
+      - ./data:/app/data
+      - ./backend/config:/app/config
+    command: ["python", "-m", "septr", "worker"]
+    depends_on:
+      - api
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - api

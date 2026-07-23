@@ -1,0 +1,19 @@
+# Outreach / hospital pipeline configuration
+
+pipeline:
+  stages:
+    - New
+    - Researching
+    - Ready
+    - Contacted
+    - Follow Up
+    - Meeting Scheduled
+    - Pilot
+    - Negotiation
+    - Won
+    - Lost
+    - Archived
+  default_stage: New
+
+sequences:
+  default_channel: email

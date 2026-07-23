@@ -86,3 +86,35 @@ If implementation reveals a flaw in Architecture 1.0:
 - Decision: Re-ingest updates `cms.*` (and timestamps/schema_version) via an ingest-only `update_cms` path while preserving existing enrichment blocks and signals. `facility_id` cannot change on an existing profile.
 - Evidence / rationale: Matches Architecture rule that CMS updates happen through ingest, and modules only add knowledge under their own keys.
 - Consequences: Identity/site/contacts/outreach progress survives CMS refresh; CMS field corrections never flow through enrichment modules.
+
+### 2026-07-23 — Enrichment modules packaged under backend/septr/enrichment
+
+- Status: accepted
+- Context: Architecture suggested modules may live under `ml/` initially. MVP needs a single installable Python package shared by API and workers.
+- Decision: Place identity/site/contacts/outreach modules in `backend/septr/enrichment/` and reserve `ml/` for future experimental models.
+- Evidence / rationale: Simplifies packaging, imports, and deployment without changing HospitalProfile contracts.
+- Consequences: `ml/` remains available; no architecture rewrite.
+
+### 2026-07-23 — Outreach hospital pipeline stored in outreach.data.pipeline
+
+- Status: accepted
+- Context: MVP requires hospital-level pipeline stages (New → Won/Lost/Archived) plus emails/calls/notes/meetings. Architecture 1.0 defined outreach sequences/suppressions but not hospital pipeline stages.
+- Decision: Add additive `pipeline` object under `outreach.data` owned by the outreach module. Do not alter CMS or other namespaces.
+- Evidence / rationale: Fits module write-scope rules; avoids architecture redesign.
+- Consequences: Frontend/API pipeline features read/write `outreach.data.pipeline`.
+
+### 2026-07-23 — MVP has no authentication
+
+- Status: accepted
+- Context: Operator UI needed for local MVP without identity provider setup.
+- Decision: Ship open local API/UI with no login. Document clearly.
+- Evidence / rationale: Unblocks end-to-end MVP; auth can be added later without changing HospitalProfile.
+- Consequences: Not safe for public internet exposure without additional controls.
+
+### 2026-07-23 — Config directory resolved from backend package
+
+- Status: accepted
+- Context: `DEFAULT_CONFIG_DIR` initially pointed at repo-root `/config` (missing), so YAML denylists/weights were not loaded at runtime.
+- Decision: Resolve config from `backend/config` relative to the `septr` package (`Path(__file__).parents[1] / "config"`).
+- Evidence / rationale: Implementation bug fix; configs already lived under `backend/config`.
+- Consequences: API, worker, bootstrap, and modules share the same YAML files.

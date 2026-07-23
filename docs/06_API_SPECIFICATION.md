@@ -1,37 +1,30 @@
-# API Specification
+# API Specification (MVP)
 
-**Architecture version: 1.0 (frozen)**
+**Architecture version: 1.0 (frozen)** — concrete routes implemented for MVP.
 
-## Status
+Base URL: `http://127.0.0.1:8000`
 
-Detailed HTTP endpoints are **not frozen** in Version 1.0 beyond the architectural requirements below.
+## Endpoints
 
-APIs must expose and protect the `HospitalProfile` model defined in [03_DATABASE_SCHEMA.md](./03_DATABASE_SCHEMA.md) and [05_DATA_CONTRACTS.md](./05_DATA_CONTRACTS.md).
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/health` | Health + hospital count |
+| GET | `/api/hospitals` | Search/list (`q`, `page`, `page_size`, `identity_status`, `pipeline_stage`) |
+| GET | `/api/hospitals/{profile_id}` | Full profile |
+| GET | `/api/hospitals/{profile_id}/identity` | Identity block |
+| GET | `/api/hospitals/{profile_id}/contacts` | Contacts block |
+| GET | `/api/hospitals/{profile_id}/pipeline` | Pipeline/outreach |
+| PATCH | `/api/hospitals/{profile_id}/pipeline` | Update stage / next action |
+| POST | `/api/hospitals/{profile_id}/notes` | Add note |
+| POST | `/api/hospitals/{profile_id}/events` | Add email/call/meeting |
+| POST | `/api/hospitals/{profile_id}/run/{module}` | Run enrichment module sync |
+| GET | `/api/identity/review` | Review queues |
+| GET | `/api/analytics/summary` | Counts/coverage/confidence |
+| GET | `/api/analytics/funnel` | Conversion funnel |
+| GET | `/api/stats/dashboard` | Dashboard payload |
+| POST | `/api/jobs/enqueue` | Enqueue background job |
+| GET | `/api/jobs` | List jobs |
+| POST | `/api/jobs/process-one` | Process one job synchronously |
+| POST | `/api/ingest/cms` | Ingest CMS CSV path |
 
-## Architectural requirements
-
-Any API layer MUST:
-
-1. Allow reading a `HospitalProfile` by `profile_id` and by `cms.facility_id`.
-2. Allow CMS ingest to write `cms.*` only through ingest pathways.
-3. Allow enrichment writes only to the calling module’s namespace.
-4. Reject enrichment attempts to mutate `cms.*`.
-5. Support querying profiles by enrichment status (e.g. `identity.status = needs_review`).
-6. Preserve decision logs and candidates for accepted module results.
-
-## Expected resource families (logical)
-
-| Resource | Purpose |
-|----------|---------|
-| Profiles | CRUD-lite / get / list HospitalProfile |
-| Ingest | CMS import jobs |
-| Module runs | Trigger/status for identity, site, contacts, outreach |
-| Review queue | Profiles in `needs_review` |
-| Signals | Cross-module hints |
-
-## Non-goals for this document (v1.0)
-
-- Exact routes, payloads, auth schemes, and pagination details  
-- Framework choice  
-
-Those are implementation tasks constrained by this architecture. When finalized, record concrete endpoint decisions in [11_DECISION_LOG.md](./11_DECISION_LOG.md) and extend this file without contradicting Version 1.0 rules.
+Interactive OpenAPI: `/docs`

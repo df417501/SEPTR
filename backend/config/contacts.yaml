@@ -1,0 +1,54 @@
+# Contact discovery configuration
+
+roles:
+  - category: leadership
+    titles:
+      - Chief Executive Officer
+      - CEO
+      - President
+      - Chief Operating Officer
+      - COO
+      - Chief Medical Officer
+      - CMO
+      - Chief Information Officer
+      - CIO
+      - Chief Medical Information Officer
+      - CMIO
+      - Chief Nursing Officer
+      - CNO
+      - Chief Nursing Executive
+  - category: quality
+    titles:
+      - Emergency Department Director
+      - ED Director
+      - Director of Emergency Services
+      - Quality Director
+      - Director of Quality
+      - VP Quality
+      - Patient Safety Director
+      - Director of Patient Safety
+      - Infection Prevention
+      - Infection Preventionist
+      - Director of Infection Prevention
+      - Sepsis Coordinator
+      - Sepsis Program Coordinator
+  - category: innovation
+    titles:
+      - Chief Innovation Officer
+      - VP Innovation
+      - Chief Digital Officer
+  - category: communications
+    titles:
+      - Foundation Director
+      - Chief Development Officer
+      - VP Philanthropy
+  - category: other
+    titles:
+      - IT Director
+      - VP Information Technology
+      - Chief Technology Officer
+      - CTO
+
+extraction:
+  min_confidence: 40
+  email_required_for_verified: false

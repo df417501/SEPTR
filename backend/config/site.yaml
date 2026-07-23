@@ -1,0 +1,27 @@
+# Site explorer configuration
+
+crawl:
+  max_pages: 40
+  timeout_seconds: 20
+  user_agent: "SEPTR-SiteExplorer/1.0 (+https://github.com/df417501/SEPTR)"
+  respect_robots_txt: true
+  same_registrable_domain_only: true
+
+page_keywords:
+  homepage: ["home", "index"]
+  about: ["about", "about-us", "who-we-are"]
+  leadership: ["leadership", "leaders", "executive", "our-team", "senior-leadership"]
+  administration: ["administration", "admin", "executives"]
+  physician_leadership: ["physician-leadership", "medical-staff", "medical-leadership", "chiefs"]
+  quality: ["quality", "patient-safety", "safety", "quality-safety"]
+  innovation: ["innovation", "research", "digital"]
+  contact: ["contact", "contact-us", "locations"]
+  news: ["news", "newsroom", "press", "media"]
+  careers: ["careers", "jobs", "employment", "work-with-us"]
+  foundation: ["foundation", "giving", "donate", "philanthropy"]
+
+subdomain_roles:
+  news: ["news", "newsroom", "media"]
+  careers: ["careers", "jobs", "talent"]
+  foundation: ["foundation", "giving", "donate"]
+  patients: ["patients", "my", "mychart"]
