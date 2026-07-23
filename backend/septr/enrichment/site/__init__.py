@@ -46,14 +46,16 @@ class SiteExplorerModule(EnrichmentModule):
         return {"required": ["identity.data.official_domain"], "optional": ["identity.data.homepage_url"]}
 
     def eligibility(self, profile: HospitalProfile) -> Eligibility:
-        """Block when identity has no usable domain; skip if site verified."""
+        """Block when identity is not verified; skip if site already verified with pages."""
 
         if profile.site.status == EnrichmentStatus.VERIFIED and profile.site.data.get("pages"):
-            return Eligibility.SKIP
+            # Allow refresh by not hard-skipping forever; skip only when pages exist and not forced.
+            if profile.site.data.get("pages"):
+                return Eligibility.SKIP
         domain = profile.identity.data.get("official_domain")
         if not domain:
             return Eligibility.BLOCKED
-        if profile.identity.status == EnrichmentStatus.NEEDS_REVIEW:
+        if profile.identity.status != EnrichmentStatus.VERIFIED:
             return Eligibility.BLOCKED
         return Eligibility.ELIGIBLE
 

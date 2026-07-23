@@ -12,32 +12,54 @@ queries:
     - '"{name}" {city} hospital'
     - '"{name}" health system'
 
+# Non-official domains that must never be selected as the hospital website.
 bad_domains:
   - wikipedia.org
   - wikiwand.com
   - usnews.com
   - healthgrades.com
-  - yelp.com
-  - facebook.com
+  - webmd.com
+  - doximity.com
   - linkedin.com
+  - facebook.com
+  - instagram.com
+  - twitter.com
+  - x.com
+  - yelp.com
+  - maps.google.com
+  - google.com
+  - bing.com
+  - mapquest.com
+  - apple.com
+  - yellowpages.com
   - indeed.com
   - glassdoor.com
   - cms.gov
   - medicare.gov
-  - bing.com
-  - google.com
-  - mapquest.com
-  - yellowpages.com
   - niche.com
   - ratemds.com
   - vitals.com
-  - webmd.com
   - hospitalsafetygrade.org
   - leapfroggroup.org
   - dnb.com
   - bloomberg.com
   - zoominfo.com
   - rocketreach.co
+  - hospitalcareers.com
+  - modernhealthcare.com
+  - beckershospitalreview.com
+  - healthcarefinancenews.com
+  - bizjournals.com
+  - patch.com
+  - medium.com
+  - youtube.com
+  - tripadvisor.com
+  - nextdoor.com
+  - healthcare.com
+  - vitals.com
+  - vitals.com
+  - health.usnews.com
+  - doctor.webmd.com
 
 scoring:
   weights:
@@ -50,7 +72,7 @@ scoring:
     preferred_tld: 8
     https: 5
     deep_path_penalty: -12
-    directory_penalty: -20
+    directory_penalty: -25
   preferred_tlds:
     - .org
     - .edu
@@ -59,6 +81,7 @@ scoring:
   max_score: 100
 
 thresholds:
+  # Only verified official websites proceed to crawling.
   verified: 70
   needs_enrichment: 45
 

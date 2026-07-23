@@ -1,4 +1,4 @@
-facility_id,name,address,city,state,zip,phone,ownership_type,hospital_type,overall_rating
-100001,Northside Hospital Atlanta,1000 Johnson Ferry Road NE,Atlanta,GA,30342,4048518000,Voluntary non-profit - Private,Acute Care Hospitals,4
-100002,Piedmont Fayette Hospital,1255 Highway 54 West,Fayetteville,GA,30214,7707197000,Voluntary non-profit - Private,Acute Care Hospitals,5
-100003,Example County Medical Center,200 Main Street,Austin,TX,78701,5125550100,Government - Local,Acute Care Hospitals,3
+facility_id,name,address,city,state,zip,phone,ownership_type,hospital_type,overall_rating,sep1
+100001,Northside Hospital Atlanta,1000 Johnson Ferry Road NE,Atlanta,GA,30342,4048518000,Voluntary non-profit - Private,Acute Care Hospitals,4,62
+100002,Piedmont Fayette Hospital,1255 Highway 54 West,Fayetteville,GA,30214,7707197000,Voluntary non-profit - Private,Acute Care Hospitals,5,55
+100003,Example County Medical Center,200 Main Street,Austin,TX,78701,5125550100,Government - Local,Acute Care Hospitals,3,71

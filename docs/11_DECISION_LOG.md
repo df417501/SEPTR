@@ -118,3 +118,19 @@ If implementation reveals a flaw in Architecture 1.0:
 - Decision: Resolve config from `backend/config` relative to the `septr` package (`Path(__file__).parents[1] / "config"`).
 - Evidence / rationale: Implementation bug fix; configs already lived under `backend/config`.
 - Consequences: API, worker, bootstrap, and modules share the same YAML files.
+
+### 2026-07-23 — Product focus: CMS hospital contact list for sepsis influence
+
+- Status: accepted
+- Context: Product simplified to automatically build organized hospital contact lists from CMS data, prioritizing sepsis-related leadership while keeping Architecture 1.0 HospitalProfile enrichment model.
+- Decision: Keep HospitalProfile + modules; specialize contacts config/priorities, require verified official website before crawl, append-only contacts, add SEP-1 filters, CSV/XLSX export, and hospital-grouped contact directory UI.
+- Evidence / rationale: Matches clarified objective without redesigning frozen architecture.
+- Consequences: Outreach/pipeline remain available but contact directory + export are the primary operator workflow.
+
+### 2026-07-23 — Contacts are append-only with multi-email preservation
+
+- Status: accepted
+- Context: Requirement to never overwrite contacts and preserve all emails unless identical.
+- Decision: Contact discovery merges discoveries into existing `contacts.data.people`, appending emails on same name+title and keeping distinct people for the same role.
+- Evidence / rationale: Prevents data loss across re-runs.
+- Consequences: Export emits one row per email address while also including an All Email Addresses column.

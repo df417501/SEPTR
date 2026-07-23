@@ -64,7 +64,8 @@ export function HospitalDetail() {
           setIdentity(identityResult.value ?? null);
         }
         if (contactsResult.status === "fulfilled") {
-          setContacts(contactsResult.value ?? null);
+          const value = contactsResult.value as any;
+          setContacts(value?.contacts ?? value ?? null);
         }
         if (pipelineResult.status === "fulfilled") {
           setPipelineRecords(api.normalizePipelineRecords(pipelineResult.value));

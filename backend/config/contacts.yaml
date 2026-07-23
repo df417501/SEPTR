@@ -1,54 +1,102 @@
-# Contact discovery configuration
+# Contact discovery — sepsis-first leadership priorities
 
-roles:
-  - category: leadership
+# Priority 1: sepsis-specific roles (highest)
+# Priority 2: infection prevention / quality / ED / critical care
+# Priority 3: clinical/executive quality leadership
+# Priority 4: general executive / foundation / admin
+
+priorities:
+  - priority: 1
+    department: Sepsis
+    category: quality
     titles:
-      - Chief Executive Officer
-      - CEO
-      - President
-      - Chief Operating Officer
-      - COO
+      - Sepsis Coordinator
+      - Pediatric Sepsis Coordinator
+      - Adult Sepsis Coordinator
+      - Sepsis Program Manager
+      - Sepsis Clinical Coordinator
+      - Sepsis Quality Coordinator
+      - Sepsis Champion
+      - Sepsis Nurse Coordinator
+      - Sepsis Committee Chair
+      - Sepsis Team Lead
+  - priority: 2
+    department: Quality & Infection Prevention
+    category: quality
+    titles:
+      - Infection Prevention Director
+      - Director of Infection Prevention
+      - Infection Preventionist
+      - Infection Prevention
+      - Quality Director
+      - Director of Quality
+      - Patient Safety Director
+      - Director of Patient Safety
+      - Clinical Quality Manager
+      - Performance Improvement Director
+      - Emergency Department Director
+      - Emergency Department Manager
+      - ED Director
+      - Director of Emergency Services
+      - Critical Care Director
+      - ICU Director
+  - priority: 3
+    department: Executive Clinical Leadership
+    category: leadership
+    titles:
       - Chief Medical Officer
       - CMO
+      - Chief Nursing Officer
+      - CNO
+      - Chief Clinical Officer
+      - CCO
+      - Chief Operating Officer
+      - COO
       - Chief Information Officer
       - CIO
       - Chief Medical Information Officer
       - CMIO
-      - Chief Nursing Officer
-      - CNO
-      - Chief Nursing Executive
-  - category: quality
-    titles:
-      - Emergency Department Director
-      - ED Director
-      - Director of Emergency Services
-      - Quality Director
-      - Director of Quality
+      - Chief Quality Officer
+      - CQO
+      - Vice President of Quality
       - VP Quality
-      - Patient Safety Director
-      - Director of Patient Safety
-      - Infection Prevention
-      - Infection Preventionist
-      - Director of Infection Prevention
-      - Sepsis Coordinator
-      - Sepsis Program Coordinator
-  - category: innovation
+      - Vice President of Clinical Operations
+      - VP Clinical Operations
+  - priority: 4
+    department: Executive & Administration
+    category: leadership
     titles:
-      - Chief Innovation Officer
-      - VP Innovation
-      - Chief Digital Officer
-  - category: communications
-    titles:
+      - Chief Executive Officer
+      - CEO
+      - President
       - Foundation Director
-      - Chief Development Officer
-      - VP Philanthropy
-  - category: other
-    titles:
-      - IT Director
-      - VP Information Technology
-      - Chief Technology Officer
-      - CTO
+      - Medical Staff Office
+      - Medical Staff
+      - Public Relations
+      - Director of Public Relations
+      - General Administration
+      - Administrator
 
 extraction:
   min_confidence: 40
-  email_required_for_verified: false
+  # Re-runs append contacts; never wipe existing people.
+  append_only: true
+  # Only skip exact duplicates (same name + title + email set).
+  dedupe_identical_only: true
+  continue_without_sepsis: true
+
+page_keys:
+  - leadership
+  - executive_team
+  - administration
+  - about
+  - contact
+  - patient_safety
+  - quality
+  - emergency
+  - infection_prevention
+  - foundation
+  - medical_staff
+  - board
+  - sepsis
+  - physician_leadership

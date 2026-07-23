@@ -240,27 +240,48 @@ class SiteData:
 
 @dataclass
 class PersonContact:
-    """A person discovered under the contacts enrichment namespace."""
+    """A person discovered under the contacts enrichment namespace.
+
+    Additive fields ``department``, ``priority``, and ``emails`` support the
+    sepsis-first contact list workflow without changing CMS data.
+    """
 
     person_id: str
     full_name: str | None = None
     title: str | None = None
     role_category: RoleCategory | None = None
+    department: str | None = None
+    priority: int | None = None
     email: str | None = None
+    emails: list[str] = field(default_factory=list)
     phone: str | None = None
     source_url: str | None = None
     confidence: int = 0
     status: ContactPersonStatus = ContactPersonStatus.INFERRED
 
+    def all_emails(self) -> list[str]:
+        """Return unique email addresses preserving discovery order."""
+
+        values: list[str] = []
+        for item in [*self.emails, self.email or ""]:
+            cleaned = (item or "").strip().lower()
+            if cleaned and cleaned not in values:
+                values.append(cleaned)
+        return values
+
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-serializable dictionary."""
 
+        emails = self.all_emails()
         return {
             "person_id": self.person_id,
             "full_name": self.full_name,
             "title": self.title,
             "role_category": self.role_category.value if self.role_category else None,
-            "email": self.email,
+            "department": self.department,
+            "priority": self.priority,
+            "email": emails[0] if emails else self.email,
+            "emails": emails,
             "phone": self.phone,
             "source_url": self.source_url,
             "confidence": self.confidence,
@@ -273,12 +294,21 @@ class PersonContact:
 
         role = data.get("role_category")
         status = data.get("status") or ContactPersonStatus.INFERRED.value
+        emails = [str(item).strip() for item in (data.get("emails") or []) if str(item).strip()]
+        primary = data.get("email")
+        if primary and str(primary).strip() and str(primary).strip().lower() not in {
+            e.lower() for e in emails
+        }:
+            emails = [str(primary).strip(), *emails]
         return cls(
             person_id=str(data["person_id"]),
             full_name=data.get("full_name"),
             title=data.get("title"),
             role_category=RoleCategory(role) if role else None,
-            email=data.get("email"),
+            department=data.get("department"),
+            priority=int(data["priority"]) if data.get("priority") is not None else None,
+            email=primary,
+            emails=emails,
             phone=data.get("phone"),
             source_url=data.get("source_url"),
             confidence=int(data.get("confidence") or 0),
@@ -291,19 +321,25 @@ class ContactsData:
     """Payload for the contacts enrichment namespace."""
 
     people: list[PersonContact] = field(default_factory=list)
+    grouped_by_role: dict[str, list[dict[str, Any]]] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-serializable dictionary."""
 
-        return {"people": [person.to_dict() for person in self.people]}
+        payload: dict[str, Any] = {"people": [person.to_dict() for person in self.people]}
+        if self.grouped_by_role is not None:
+            payload["grouped_by_role"] = self.grouped_by_role
+        return payload
 
     @classmethod
     def from_dict(cls, data: dict[str, Any] | None) -> ContactsData:
         """Build ContactsData from a dictionary."""
 
         data = data or {}
-        return cls(people=[PersonContact.from_dict(item) for item in data.get("people") or []])
-
+        return cls(
+            people=[PersonContact.from_dict(item) for item in data.get("people") or []],
+            grouped_by_role=data.get("grouped_by_role"),
+        )
 
 @dataclass
 class OutreachSequence:

@@ -1,65 +1,54 @@
-# SEPTR
+# SEPTR — Hospital Contact Finder
 
-SEPTR Outreach Manager builds and maintains **HospitalProfile** records: verified CMS hospital data progressively enriched by independent modules (digital identity, site exploration, contact discovery, outreach/pipeline).
+SEPTR builds an organized contact list for hospitals from the CMS dataset.
 
-## Architecture
+**Primary workflow**
 
-**Version 1.0 is frozen** in [`docs/`](./docs/00_README.md). Implementation follows the architecture. Flaws discovered during implementation are recorded in [`docs/11_DECISION_LOG.md`](./docs/11_DECISION_LOG.md).
+1. Import CMS CSV/Excel  
+2. Filter hospitals (SEP-1 and other configurable rules)  
+3. Identify the **official** hospital/health-system website (directories blocked)  
+4. Crawl that official site only  
+5. Extract leadership/contacts with **sepsis roles first**  
+6. Organize contacts by hospital, then by role  
+7. Search and export to CSV/Excel  
 
-## Quick start (clean install)
+Architecture Version **1.0** remains frozen in [`docs/`](./docs/00_README.md).
+
+## Quick start
 
 ```bash
-# One-time setup + sample data (offline identity fixtures)
 chmod +x scripts/dev_setup.sh
 ./scripts/dev_setup.sh
 
-# Terminal 1 — API
-cd backend
-source .venv/bin/activate
+# API
+cd backend && source .venv/bin/activate
 python -m septr serve --host 127.0.0.1 --port 8000
 
-# Terminal 2 — Worker (optional)
-python -m septr worker
-
-# Terminal 3 — Frontend
-cd frontend
-npm run dev -- --host 127.0.0.1 --port 5173
+# UI
+cd frontend && npm run dev -- --host 127.0.0.1 --port 5173
 ```
 
-Open http://127.0.0.1:5173
+- App: http://127.0.0.1:5173  
+- Contact directory: http://127.0.0.1:5173/contacts  
+- Export CSV: http://127.0.0.1:8000/api/export/contacts.csv  
+- Export Excel: http://127.0.0.1:8000/api/export/contacts.xlsx  
+- API docs: http://127.0.0.1:8000/docs  
 
-API docs: http://127.0.0.1:8000/docs
+**No login** in MVP.
 
-**Authentication:** none in MVP (open local operator UI).
+## Key config
 
-## Tests
+| File | Purpose |
+|------|---------|
+| `backend/config/filters.yaml` | SEP-1 / state / type selection |
+| `backend/config/identity.yaml` | Official-site discovery + denylist |
+| `backend/config/site.yaml` | Crawl targets (leadership, sepsis, quality, …) |
+| `backend/config/contacts.yaml` | Priority 1–4 sepsis-first role titles |
 
-```bash
-cd backend && source .venv/bin/activate && python -m pytest -q
-cd frontend && npm run build
-```
+## Accuracy rules
 
-## Repository layout
-
-```
-SEPTR/
-├── backend/          # HospitalProfile store, enrichment modules, API, jobs, analytics
-├── frontend/         # React + TypeScript + Vite operator UI
-├── docs/             # Architecture Version 1.0 + guides
-├── mock-data/        # CMS sample CSV and fixtures
-├── scripts/          # bootstrap + setup
-├── data/             # local SQLite databases (gitignored)
-├── ml/               # reserved for future ML experiments
-└── docker-compose.yml
-```
-
-## MVP capabilities
-
-- CMS CSV import → HospitalProfile
-- Identity resolution (search, denylist, scoring, review queue)
-- Site exploration (robots.txt, sitemaps, page discovery)
-- Contact extraction (leadership/quality roles)
-- Outreach hospital pipeline + notes/events
-- REST API with search, pagination, analytics
-- Background job queue + worker
-- Operator dashboard UI
+- Crawl only after official website is **verified**
+- Never select Wikipedia/Healthgrades/US News/social/maps/news directories
+- Contacts are **append-only**; emails are preserved unless identical
+- Same role, multiple people → keep all
+- Export = one row per contact email, hospital fields repeated

@@ -9,23 +9,28 @@ from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from septr.analytics import AnalyticsService
 from septr.config import DEFAULT_CONFIG_DIR, load_yaml
+from septr.enrichment.contacts import group_contacts_by_role
 from septr.enrichment.outreach import (
     OutreachModule,
     add_pipeline_event,
     add_pipeline_note,
     set_pipeline_stage,
 )
+from septr.export import export_csv, export_xlsx
+from septr.filters import HospitalFilterService
 from septr.jobs import JobQueue, Worker
 from septr.profile.enums import EnrichmentStatus
 from septr.profile.exceptions import ProfileNotFoundError
 from septr.profile.ingest import CmsIngestService
-from septr.profile.models import EnrichmentResult, HospitalProfile, utc_now
+from septr.profile.models import EnrichmentResult, HospitalProfile, PersonContact
 from septr.profile.store import SqliteHospitalProfileStore
 from septr.runner import ModuleRunner
+from septr.workflow import ContactListWorkflow
 
 logger = logging.getLogger(__name__)
 
@@ -113,6 +118,21 @@ def get_analytics() -> AnalyticsService:
     """Shared analytics service."""
 
     return AnalyticsService(get_store())
+
+
+class WorkflowRequest(BaseModel):
+    """Run contact-list workflow for one or many hospitals."""
+
+    profile_id: str | None = None
+    limit: int | None = None
+    force: bool = False
+
+
+@lru_cache
+def get_filters() -> HospitalFilterService:
+    """Shared hospital filter service."""
+
+    return HospitalFilterService(load_yaml(DEFAULT_CONFIG_DIR / "filters.yaml"))
 
 
 def create_app() -> FastAPI:
@@ -204,10 +224,119 @@ def create_app() -> FastAPI:
     @app.get("/api/hospitals/{profile_id}/contacts")
     def get_contacts(profile_id: str, store: SqliteHospitalProfileStore = Depends(get_store)) -> dict[str, Any]:
         profile = _get_or_404(store, profile_id)
+        people = [
+            PersonContact.from_dict(item) if isinstance(item, dict) else item
+            for item in (profile.contacts.data or {}).get("people") or []
+        ]
+        grouped = (profile.contacts.data or {}).get("grouped_by_role") or group_contacts_by_role(people)
         return {
             "profile_id": profile.profile_id,
+            "facility_id": profile.cms.facility_id,
+            "hospital_name": profile.cms.name,
+            "official_website": (profile.identity.data or {}).get("homepage_url")
+            or (profile.identity.data or {}).get("official_domain"),
+            "status": profile.contacts.status.value,
+            "confidence": profile.contacts.confidence,
+            "people": [person.to_dict() for person in people],
+            "grouped_by_role": grouped,
             "contacts": profile.contacts.to_dict(),
         }
+
+    @app.get("/api/contacts")
+    def list_all_contacts(
+        q: str | None = None,
+        store: SqliteHospitalProfileStore = Depends(get_store),
+    ) -> dict[str, Any]:
+        """Searchable contact directory grouped by hospital then role."""
+
+        hospitals = []
+        needle = (q or "").lower().strip()
+        for profile in store.iter_profiles():
+            people = [
+                PersonContact.from_dict(item) if isinstance(item, dict) else item
+                for item in (profile.contacts.data or {}).get("people") or []
+            ]
+            if needle:
+                hospital_match = needle in profile.cms.name.lower() or needle in profile.cms.facility_id.lower()
+                people = [
+                    person
+                    for person in people
+                    if hospital_match
+                    or needle in (person.full_name or "").lower()
+                    or needle in (person.title or "").lower()
+                    or any(needle in email for email in person.all_emails())
+                ]
+                if not people and not hospital_match:
+                    continue
+            if not people and needle:
+                continue
+            hospitals.append(
+                {
+                    "profile_id": profile.profile_id,
+                    "facility_id": profile.cms.facility_id,
+                    "hospital_name": profile.cms.name,
+                    "city": profile.cms.address.city,
+                    "state": profile.cms.address.state,
+                    "official_website": (profile.identity.data or {}).get("homepage_url")
+                    or (profile.identity.data or {}).get("official_domain"),
+                    "contact_count": len(people),
+                    "grouped_by_role": group_contacts_by_role(people),
+                    "people": [person.to_dict() for person in people],
+                }
+            )
+        return {"items": hospitals, "total": len(hospitals)}
+
+    @app.get("/api/export/contacts.csv")
+    def export_contacts_csv(store: SqliteHospitalProfileStore = Depends(get_store)) -> Response:
+        payload = export_csv(store.iter_profiles())
+        return Response(
+            content=payload,
+            media_type="text/csv",
+            headers={"Content-Disposition": "attachment; filename=hospital_contacts.csv"},
+        )
+
+    @app.get("/api/export/contacts.xlsx")
+    def export_contacts_xlsx(store: SqliteHospitalProfileStore = Depends(get_store)) -> Response:
+        payload = export_xlsx(store.iter_profiles())
+        return Response(
+            content=payload,
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": "attachment; filename=hospital_contacts.xlsx"},
+        )
+
+    @app.get("/api/filters/preview")
+    def filters_preview(
+        store: SqliteHospitalProfileStore = Depends(get_store),
+        filters: HospitalFilterService = Depends(get_filters),
+    ) -> dict[str, Any]:
+        selected = []
+        rejected = []
+        for profile in store.iter_profiles():
+            decision = filters.evaluate(profile)
+            item = {
+                "profile_id": profile.profile_id,
+                "facility_id": profile.cms.facility_id,
+                "name": profile.cms.name,
+                "reasons": decision.reasons,
+            }
+            if decision.selected:
+                selected.append(item)
+            else:
+                rejected.append(item)
+        return {"selected_count": len(selected), "rejected_count": len(rejected), "selected": selected, "rejected": rejected}
+
+    @app.post("/api/workflow/run")
+    def run_workflow(
+        body: WorkflowRequest,
+        store: SqliteHospitalProfileStore = Depends(get_store),
+        runner: ModuleRunner = Depends(get_runner),
+        filters: HospitalFilterService = Depends(get_filters),
+    ) -> dict[str, Any]:
+        workflow = ContactListWorkflow(store, runner=runner, filters=filters)
+        if body.profile_id:
+            return {"results": [workflow.run_hospital(body.profile_id, force=body.force).to_dict()]}
+        results = workflow.run_selected(limit=body.limit, force=body.force)
+        return {"results": [item.to_dict() for item in results], "count": len(results)}
 
     @app.get("/api/hospitals/{profile_id}/pipeline")
     def get_pipeline(profile_id: str, store: SqliteHospitalProfileStore = Depends(get_store)) -> dict[str, Any]:

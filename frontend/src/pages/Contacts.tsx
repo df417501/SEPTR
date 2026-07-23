@@ -1,113 +1,203 @@
+/** Hospital contact directory — grouped by hospital, then by role. */
+
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { api } from "../api/client";
+import { API_BASE_URL, api } from "../api/client";
 import { DataState } from "../components/DataState";
-import { StatusBadge } from "../components/StatusBadge";
-import type { HospitalProfile, PersonContact } from "../types";
 
-interface ContactRow {
-  hospital: HospitalProfile;
-  person: PersonContact;
-}
+type ContactPerson = {
+  person_id: string;
+  full_name?: string | null;
+  title?: string | null;
+  department?: string | null;
+  priority?: number | null;
+  email?: string | null;
+  emails?: string[];
+  phone?: string | null;
+  source_url?: string | null;
+  confidence?: number;
+};
+
+type HospitalContacts = {
+  profile_id: string;
+  facility_id: string;
+  hospital_name: string;
+  city?: string | null;
+  state?: string | null;
+  official_website?: string | null;
+  contact_count: number;
+  grouped_by_role: Record<string, ContactPerson[]>;
+  people: ContactPerson[];
+};
 
 export function Contacts() {
-  const [hospitals, setHospitals] = useState<HospitalProfile[]>([]);
-  const [roleFilter, setRoleFilter] = useState("");
+  const [query, setQuery] = useState("");
+  const [items, setItems] = useState<HospitalContacts[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
-
     async function load() {
       setLoading(true);
       setError(null);
       try {
-        const response = await api.listHospitals({ page: 1, page_size: 100 });
-        if (mounted) {
-          setHospitals(response.items);
+        const data = await api.listContactDirectory(query);
+        if (!mounted) return;
+        setItems(data.items);
+        if (!selectedId && data.items.length > 0) {
+          setSelectedId(data.items[0].profile_id);
         }
       } catch (err) {
-        if (mounted) {
-          setError(err instanceof Error ? err.message : "Contacts unavailable");
-        }
+        if (mounted) setError(err instanceof Error ? err.message : "Failed to load contacts");
       } finally {
-        if (mounted) {
-          setLoading(false);
-        }
+        if (mounted) setLoading(false);
       }
     }
-
     void load();
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [query]);
 
-  const contacts = useMemo<ContactRow[]>(() => {
-    return hospitals.flatMap((hospital) =>
-      (hospital.contacts?.data.people ?? [])
-        .filter((person) => !roleFilter || person.role_category === roleFilter)
-        .map((person) => ({ hospital, person })),
-    );
-  }, [hospitals, roleFilter]);
-
-  const roles = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          hospitals.flatMap((hospital) =>
-            (hospital.contacts?.data.people ?? [])
-              .map((person) => person.role_category)
-              .filter((role): role is string => Boolean(role)),
-          ),
-        ),
-      ),
-    [hospitals],
+  const selected = useMemo(
+    () => items.find((item) => item.profile_id === selectedId) ?? null,
+    [items, selectedId],
   );
 
+  const groupedEntries = useMemo(() => {
+    if (!selected) return [];
+    return Object.entries(selected.grouped_by_role || {}).sort(([a], [b]) => a.localeCompare(b));
+  }, [selected]);
+
   return (
-    <section className="page-stack">
-      <div className="page-header">
+    <div className="page">
+      <header className="page-header">
         <div>
-          <span className="eyebrow">Relationship intelligence</span>
-          <h1>Contacts</h1>
-          <p>Review discovered contacts by hospital, role category, and verification status.</p>
+          <p className="eyebrow">Contact directory</p>
+          <h1>Hospital contacts</h1>
+          <p className="lede">
+            Contacts are grouped by hospital, then by role. Sepsis leadership is prioritized during
+            discovery. Selecting a hospital shows every contact found for that facility only.
+          </p>
         </div>
-        <label className="compact-filter">
-          Role
-          <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)}>
-            <option value="">All roles</option>
-            {roles.map((role) => (
-              <option key={role} value={role}>
-                {role.replace(/_/g, " ")}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="header-actions">
+          <a className="button secondary" href={`${API_BASE_URL}/api/export/contacts.csv`}>
+            Export CSV
+          </a>
+          <a className="button" href={`${API_BASE_URL}/api/export/contacts.xlsx`}>
+            Export Excel
+          </a>
+        </div>
+      </header>
+
+      <div className="toolbar">
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search hospitals, names, titles, or emails"
+          aria-label="Search contacts"
+        />
       </div>
 
-      <DataState
-        loading={loading}
-        error={error}
-        empty={!contacts.length}
-        emptyMessage="No contacts are available for the selected role."
-      >
-        <div className="contact-grid wide">
-          {contacts.map(({ hospital, person }) => (
-            <article className="contact-card" key={`${hospital.profile_id}-${person.person_id}`}>
-              <div className="card-topline">
-                <StatusBadge status={person.status} />
-                <span>{person.confidence ?? 0}% confidence</span>
-              </div>
-              <h2>{person.full_name ?? "Unnamed contact"}</h2>
-              <p>{person.title ?? person.role_category ?? "Role unavailable"}</p>
-              <small>{person.email ?? person.phone ?? "No direct channel discovered"}</small>
-              <Link to={`/hospitals/${hospital.profile_id}`}>{hospital.cms.name}</Link>
-            </article>
-          ))}
+      <DataState loading={loading} error={error}>
+        <div className="split-pane">
+          <section className="panel list-panel">
+            <h2>Hospitals</h2>
+            <ul className="plain-list">
+              {items.map((hospital) => (
+                <li key={hospital.profile_id}>
+                  <button
+                    type="button"
+                    className={`list-button${selectedId === hospital.profile_id ? " active" : ""}`}
+                    onClick={() => setSelectedId(hospital.profile_id)}
+                  >
+                    <strong>{hospital.hospital_name}</strong>
+                    <span>
+                      {hospital.city}, {hospital.state} · {hospital.contact_count} contacts
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="panel detail-panel">
+            {!selected ? (
+              <p>Select a hospital to view its contacts.</p>
+            ) : (
+              <>
+                <div className="detail-header">
+                  <div>
+                    <h2>{selected.hospital_name}</h2>
+                    <p>
+                      CMS {selected.facility_id}
+                      {selected.official_website ? ` · ${selected.official_website}` : ""}
+                    </p>
+                  </div>
+                  <Link className="button secondary" to={`/hospitals/${selected.profile_id}`}>
+                    Open profile
+                  </Link>
+                </div>
+
+                {groupedEntries.length === 0 ? (
+                  <p>No contacts discovered for this hospital yet.</p>
+                ) : (
+                  groupedEntries.map(([role, people]) => (
+                    <div key={role} className="role-group">
+                      <h3>{role}</h3>
+                      <div className="table-wrap">
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>Name</th>
+                              <th>Department</th>
+                              <th>Priority</th>
+                              <th>Email</th>
+                              <th>Phone</th>
+                              <th>Source</th>
+                              <th>Confidence</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {people.map((person) => (
+                              <tr key={person.person_id}>
+                                <td>{person.full_name || "—"}</td>
+                                <td>{person.department || "—"}</td>
+                                <td>{person.priority ?? "—"}</td>
+                                <td>
+                                  {(person.emails && person.emails.length > 0
+                                    ? person.emails
+                                    : person.email
+                                      ? [person.email]
+                                      : []
+                                  ).join(", ") || "—"}
+                                </td>
+                                <td>{person.phone || "—"}</td>
+                                <td>
+                                  {person.source_url ? (
+                                    <a href={person.source_url} target="_blank" rel="noreferrer">
+                                      Source
+                                    </a>
+                                  ) : (
+                                    "—"
+                                  )}
+                                </td>
+                                <td>{person.confidence ?? "—"}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </>
+            )}
+          </section>
         </div>
       </DataState>
-    </section>
+    </div>
   );
 }

@@ -157,9 +157,28 @@ export const api = {
   },
 
   async getHospitalContacts(profileId: string) {
-    return request<HospitalProfile["contacts"]>(
+    return request<Record<string, unknown>>(
       `/api/hospitals/${encodeURIComponent(profileId)}/contacts`,
     );
+  },
+
+  async listContactDirectory(q?: string) {
+    return request<{ items: any[]; total: number }>("/api/contacts", {}, { q });
+  },
+
+  async runWorkflow(payload: { profile_id?: string; limit?: number; force?: boolean }) {
+    return request<unknown>("/api/workflow/run", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async identityReview() {
+    const data = await request<{ needs_review?: unknown[]; needs_enrichment?: unknown[] }>(
+      "/api/identity/review",
+    );
+    const review = [...(data.needs_review ?? []), ...(data.needs_enrichment ?? [])];
+    return review as any[];
   },
 
   async getHospitalPipeline(profileId: string) {
@@ -178,11 +197,6 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     });
-  },
-
-  async identityReview() {
-    const data = await request<unknown>("/api/identity/review");
-    return normalizeHospitalList(data, 1, 100).items;
   },
 
   async analyticsSummary() {

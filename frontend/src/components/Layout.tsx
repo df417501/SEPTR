@@ -2,11 +2,11 @@ import { NavLink, Outlet } from "react-router-dom";
 
 const navItems = [
   { to: "/", label: "Dashboard" },
-  { to: "/hospitals", label: "Hospital List" },
-  { to: "/identity-review", label: "Identity Review" },
-  { to: "/contacts", label: "Contacts" },
-  { to: "/pipeline", label: "Pipeline" },
+  { to: "/contacts", label: "Contact Directory" },
+  { to: "/hospitals", label: "Hospitals" },
   { to: "/search", label: "Search" },
+  { to: "/identity-review", label: "Identity Review" },
+  { to: "/pipeline", label: "Pipeline" },
   { to: "/statistics", label: "Statistics" },
   { to: "/settings", label: "Settings" },
 ];
@@ -19,7 +19,7 @@ export function Layout() {
           <div className="brand-mark">S</div>
           <div>
             <strong>SEPTR</strong>
-            <span>Outreach Manager</span>
+            <span>Hospital Contact Finder</span>
           </div>
         </div>
 
