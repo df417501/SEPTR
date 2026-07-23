@@ -1,0 +1,32 @@
+# Site explorer — pages likely to hold leadership/contact info
+
+crawl:
+  max_pages: 60
+  timeout_seconds: 25
+  user_agent: "SEPTR-SiteExplorer/1.0 (+https://github.com/df417501/SEPTR)"
+  respect_robots_txt: true
+  same_registrable_domain_only: true
+
+page_keywords:
+  homepage: ["home", "index"]
+  about: ["about", "about-us", "who-we-are"]
+  leadership: ["leadership", "leaders", "executive-team", "executive", "our-team", "senior-leadership"]
+  executive_team: ["executive-team", "executive-leadership", "senior-leaders"]
+  administration: ["administration", "admin", "hospital-administration"]
+  physician_leadership: ["physician-leadership", "medical-staff", "medical-leadership", "chiefs"]
+  medical_staff: ["medical-staff", "medical-staff-office", "medical-staff-services"]
+  board: ["board-of-directors", "board", "governing-board", "trustees"]
+  quality: ["quality", "quality-safety", "clinical-quality", "performance-improvement"]
+  patient_safety: ["patient-safety", "safety"]
+  infection_prevention: ["infection-prevention", "infection-control", "epidemiology"]
+  emergency: ["emergency", "emergency-department", "ed-", "/ed/"]
+  sepsis: ["sepsis"]
+  contact: ["contact", "contact-us", "locations"]
+  foundation: ["foundation", "giving", "donate", "philanthropy"]
+  careers: ["careers", "jobs", "employment"]
+
+subdomain_roles:
+  news: ["news", "newsroom", "media"]
+  careers: ["careers", "jobs", "talent"]
+  foundation: ["foundation", "giving", "donate"]
+  patients: ["patients", "my", "mychart"]

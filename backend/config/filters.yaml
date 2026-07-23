@@ -1,0 +1,42 @@
+# CMS hospital selection filters
+
+# Hospitals must match all enabled rules to be selected for enrichment.
+enabled: true
+
+rules:
+  # SEP-1: percentage of patients who received appropriate care for severe sepsis/septic shock
+  # When CSV includes a SEP-1 column, keep hospitals at/below max or at/above min as configured.
+  sep1:
+    enabled: true
+    column_names:
+      - sep1
+      - SEP-1
+      - sep_1
+      - Sep-1 Score
+      - HAI_1_SIR
+    # Keep hospitals with SEP-1 score less than or equal to this value (lower = worse performance).
+    # Set null to disable that bound.
+    max_score: 100
+    min_score: null
+    # If SEP-1 column missing, include hospital when true.
+    include_when_missing: true
+
+  states:
+    enabled: false
+    include: []
+    # Example: ["GA", "TX", "FL"]
+
+  hospital_types:
+    enabled: false
+    include: []
+    # Example: ["Acute Care Hospitals"]
+
+  overall_rating:
+    enabled: false
+    max_rating: null
+    min_rating: null
+
+  # Explicit facility ID allowlist (optional). When non-empty and enabled, only these IDs pass.
+  facility_ids:
+    enabled: false
+    include: []

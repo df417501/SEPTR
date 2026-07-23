@@ -1,0 +1,108 @@
+# Identity module configuration (Architecture Version 1.0)
+
+search:
+  result_limit: 10
+  # provider: mock | duckduckgo
+  provider: duckduckgo
+  timeout_seconds: 20
+
+queries:
+  templates:
+    - '"{name}" {city} {state} official website'
+    - '"{name}" {city} hospital'
+    - '"{name}" health system'
+
+# Non-official domains that must never be selected as the hospital website.
+bad_domains:
+  - wikipedia.org
+  - wikiwand.com
+  - usnews.com
+  - healthgrades.com
+  - webmd.com
+  - doximity.com
+  - linkedin.com
+  - facebook.com
+  - instagram.com
+  - twitter.com
+  - x.com
+  - yelp.com
+  - maps.google.com
+  - google.com
+  - bing.com
+  - mapquest.com
+  - apple.com
+  - yellowpages.com
+  - indeed.com
+  - glassdoor.com
+  - cms.gov
+  - medicare.gov
+  - niche.com
+  - ratemds.com
+  - vitals.com
+  - hospitalsafetygrade.org
+  - leapfroggroup.org
+  - dnb.com
+  - bloomberg.com
+  - zoominfo.com
+  - rocketreach.co
+  - hospitalcareers.com
+  - modernhealthcare.com
+  - beckershospitalreview.com
+  - healthcarefinancenews.com
+  - bizjournals.com
+  - patch.com
+  - medium.com
+  - youtube.com
+  - tripadvisor.com
+  - nextdoor.com
+  - healthcare.com
+  - vitals.com
+  - vitals.com
+  - health.usnews.com
+  - doctor.webmd.com
+
+scoring:
+  weights:
+    rank_position: 15
+    domain_hospital_similarity: 40
+    domain_system_similarity: 35
+    title_hospital_name: 25
+    title_geo: 15
+    homepage_like: 10
+    preferred_tld: 8
+    https: 5
+    deep_path_penalty: -12
+    directory_penalty: -25
+  preferred_tlds:
+    - .org
+    - .edu
+    - .gov
+    - .com
+  max_score: 100
+
+thresholds:
+  # Only verified official websites proceed to crawling.
+  verified: 70
+  needs_enrichment: 45
+
+known_health_systems:
+  - name: Piedmont
+    domain: piedmont.org
+  - name: Northside
+    domain: northside.com
+  - name: Emory
+    domain: emoryhealthcare.org
+  - name: Wellstar
+    domain: wellstar.org
+  - name: HCA
+    domain: hcahealthcare.com
+  - name: Ascension
+    domain: ascension.org
+  - name: CommonSpirit
+    domain: commonspirit.org
+  - name: Providence
+    domain: providence.org
+  - name: Kaiser Permanente
+    domain: kaiserpermanente.org
+  - name: AdventHealth
+    domain: adventhealth.com
